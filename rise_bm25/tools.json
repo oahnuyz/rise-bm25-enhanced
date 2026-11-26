@@ -1,0 +1,109 @@
+[
+  {
+    "type": "function",
+    "function": {
+      "name": "search",
+      "description": "Search the full document corpus with one or more queries, creating a document working directory for each new query. Each query's top-1000 documents are kept in a separate working directory (q001, q002, ...); all is their deduplicated union. Returns each query's cwd and a top-10 preview with file paths relative to that cwd and short snippets, followed by the all count. Pass multiple complementary queries in one call. Specific distinctive terms (rare phrases, proper nouns, distinctive number/date combinations) tend to give the best results.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "queries": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "One or more queries for full-corpus document retrieval."
+          }
+        },
+        "required": [
+          "queries"
+        ]
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "search_chunks",
+      "description": "Search relevant text chunks within existing query directories or all. Accepts one query per call; directories selects one or more query directories, or [\"all\"]. Returns at most 5 chunks in total from the deduplicated document union, with text, cwd, file_path and source positions. It does not retrieve documents outside these directories or create query directories. Line numbers are 1-based; start_char/end_char are 0-based Unicode character offsets in the original document, with end_char exclusive.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "query": {
+            "type": "string",
+            "description": "One keyword or natural-language query for locating text chunks."
+          },
+          "directories": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "string"
+            },
+            "description": "Existing query directories, e.g. [\"q001\", \"q003\"], or [\"all\"]."
+          }
+        },
+        "required": [
+          "query",
+          "directories"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "bash",
+      "description": "Run a bash command in the working directory selected by cwd. Command paths are relative to cwd, just like read.file_path; do not repeat the cwd prefix. Useful for searching with `rg`, `grep`, listing with `ls`, `find`, or reading with `cat`, `head`. Prefer search_chunks for locating evidence. Use rg -n only when you have strong confidence that a specific matching pattern will locate the target document, and prefer limiting it to relevant query directories. Output is truncated; use focused patterns to keep results manageable.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "command": {
+            "type": "string",
+            "description": "Bash command to run."
+          },
+          "cwd": {
+            "type": "string",
+            "description": "Required directory from search: q001/q002/etc., or a source subdirectory such as q001/linear. Consider all only when no clearly relevant query directory is available. The workspace parent '.' is not valid."
+          }
+        },
+        "required": [
+          "cwd",
+          "command"
+        ]
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "read",
+      "description": "Read a file by path with optional line offset and limit. Returns numbered lines. The default limit (2000) is usually sufficient to read most documents in one call — prefer that to small limits, since the first 50-100 lines of many documents are navigation/template chrome, not content. Select cwd exactly as for bash; file_path is relative to it, not to the workspace parent. Do not repeat the cwd prefix.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "file_path": {
+            "type": "string",
+            "description": "Path relative to the working directory."
+          },
+          "offset": {
+            "type": "integer",
+            "description": "Line number to start reading from (0-indexed). Default 0."
+          },
+          "limit": {
+            "type": "integer",
+            "description": "Maximum number of lines to read. Default 2000; prefer the default unless you have a specific reason to read only a slice."
+          },
+          "cwd": {
+            "type": "string",
+            "description": "Required directory from search: q001/q002/etc., or a source subdirectory such as q001/linear. Consider all only when no clearly relevant query directory is available. The workspace parent '.' is not valid."
+          }
+        },
+        "required": [
+          "cwd",
+          "file_path"
+        ]
+      }
+    }
+  }
+]
